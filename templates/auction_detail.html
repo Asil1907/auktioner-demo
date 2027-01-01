@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="detail-section">
+    <h2 style="color: #1e3a8a; margin-top: 0;">{{ auction.title }}</h2>
+    
+    <p style="background: #f3f4f6; padding: 10px; border-radius: 8px; border-left: 4px solid #3b82f6;">
+        <strong>Kategori:</strong> {{ auction.category or 'Övrigt' }}
+    </p>
+    
+    <p style="font-size: 1.1rem; line-height: 1.6;">{{ auction.description }}</p>
+
+    <div style="background: #eff6ff; padding: 15px; border-radius: 8px; margin: 20px 0;">
+        <p style="margin: 5px 0;"><strong>💰 Startbud:</strong> {{ auction.starting_bid|int }} kr</p>
+        <p style="margin: 5px 0;"><strong>⏰ Auktionen slutar:</strong> {{ auction.end_datetime }}</p>
+        <p style="margin: 5px 0;"><strong>📊 Antal bud:</strong> {{ bid_count }}</p>
+        <p style="margin: 5px 0;"><strong>🏆 Högsta bud:</strong>
+        {% if highest_bid %}
+            {{ highest_bid|int }} kr
+        {% else %}
+            Inga bud ännu
+        {% endif %}
+        </p>
+    </div>
+
+    <div style="display: flex; gap: 15px; margin: 20px 0;">
+        <div style="flex: 1; text-align: center; background: #d1fae5; padding: 15px; border-radius: 8px;">
+            <div style="font-size: 2rem;">👍</div>
+            <div style="font-size: 1.5rem; font-weight: bold;">{{ auction.likes }}</div>
+            <form method="post" action="/auction/{{ auction.id }}/like">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-success">Gilla</button>
+            </form>
+        </div>
+        <div style="flex: 1; text-align: center; background: #fee2e2; padding: 15px; border-radius: 8px;">
+            <div style="font-size: 2rem;">👎</div>
+            <div style="font-size: 1.5rem; font-weight: bold;">{{ auction.dislikes }}</div>
+            <form method="post" action="/auction/{{ auction.id }}/dislike">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-danger">Ogilla</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="detail-section">
+    <h3>💳 Lägg bud</h3>
+    {% if ended %}
+    <p>Auktionen är avslutad.</p>
+    {% else %}
+    <form method="post" action="/auction/{{ auction.id }}/bid" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div style="flex: 1; min-width: 200px;">
+            <label for="bidder">Påhittat namn:</label><br>
+            <input name="bidder" id="bidder" type="text" maxlength="30" placeholder="T.ex. Budkungen" required style="width: 100%;">
+        </div>
+        <div style="flex: 1; min-width: 150px;">
+            <label for="amount">Belopp (kr):</label><br>
+            <input name="amount" id="amount" type="number" step="1" min="1" placeholder="Belopp" required style="width: 100%;">
+        </div>
+        <button type="submit">🚀 Lägg bud</button>
+    </form>
+    {% endif %}
+</div>
+
+<div class="detail-section">
+    <h3>🏅 Alla bud</h3>
+    {% if bids %}
+    <ul class="bid-list">
+    {% for bid in bids %}
+        <li>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong style="color: #1e3a8a;">👤 {{ bid.bidder if session.get('logged_in') else bid.bidder|mask_email }}</strong>
+                </div>
+                <div style="text-align: right; display: flex; align-items: center; gap: 15px;">
+                    <div>
+                        <strong style="color: #059669; font-size: 1.2rem;">{{ bid.amount|int }} kr</strong><br>
+                        <span style="color: #666; font-size: 0.9rem;">🕐 {{ bid.created_at[:19] }}</span>
+                    </div>
+                    {% if session.get('logged_in') %}
+                    <form method="post" action="/admin/bid/delete/{{ bid.id }}/{{ auction.id }}"
+                          onsubmit="return confirm('Är du säker på att du vill ta bort detta bud?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn-danger" style="padding: 5px 10px; font-size: 0.9rem;">🗑️ Ta bort</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </li>
+    {% endfor %}
+    </ul>
+    {% else %}
+    <p style="text-align: center; padding: 20px; background: #fef3c7; border-radius: 8px;">
+        {% if ended %}Auktionen fick inga bud.{% else %}💡 Inga bud ännu. Var först med att lägga ett bud!{% endif %}
+    </p>
+    {% endif %}
+</div>
+
+<div style="display: flex; gap: 10px; margin: 20px 0;">
+    <a href="/" class="btn">← Tillbaka till alla auktioner</a>
+    {% if session.get('logged_in') %}
+    <a href="/admin/edit/{{ auction.id }}" class="btn btn-success">✏️ Redigera auktion</a>
+    <form method="post" action="/admin/delete/{{ auction.id }}"
+          onsubmit="return confirm('Är du säker på att du vill ta bort denna auktion?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-danger">🗑️ Ta bort auktion</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

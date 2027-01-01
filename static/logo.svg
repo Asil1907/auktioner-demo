@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 120" role="img" aria-label="Auktionsklubba">
+  <rect width="150" height="120" fill="#fef3c7"/>
+  <!-- Slagplatta -->
+  <rect x="22" y="98" width="74" height="10" rx="4" fill="#78350f"/>
+  <rect x="32" y="88" width="54" height="12" rx="4" fill="#b45309"/>
+  <!-- Klubba -->
+  <g transform="rotate(28 62 50)">
+    <rect x="76" y="44" width="68" height="11" rx="5.5" fill="#b45309"/>
+    <rect x="46" y="24" width="32" height="52" fill="#92400e"/>
+    <rect x="46" y="44" width="32" height="12" fill="#fbbf24"/>
+    <rect x="42" y="17" width="40" height="11" rx="4" fill="#78350f"/>
+    <rect x="42" y="72" width="40" height="11" rx="4" fill="#78350f"/>
+  </g>
+</svg>

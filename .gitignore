@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Lokal databas (skapas automatiskt från schema.sql)
+*.db
+
+# Editorer
+.idea/
+.vscode/
+
+# Lösenord och nycklar
+.env
